@@ -1,0 +1,97 @@
+Got it ✅ — this is a **Windows CUDA compatibility issue** caused by:
+
+> ❌ Installing the `nvidia-*` CUDA wheels (like `nvidia-nccl-cu12`) — they’re **Linux-only** and **not required on Windows**.
+
+Let’s fix this cleanly. 👇
+
+---
+
+## 🧩 **Why This Happens**
+
+PyTorch already **includes all CUDA libraries** in its Windows build.
+You don’t need (and can’t install) the separate `nvidia-*` packages on Windows.
+
+That’s why you see:
+
+```
+ERROR: Could not find a version that satisfies the requirement nvidia-nccl-cu12-2.21.5
+```
+
+Those wheels only exist for **Linux**.
+
+---
+
+## ✅ **Fix: Clean Install for Windows GPU**
+
+Let’s repair your environment:
+
+### Step 1 — Remove broken installs
+
+Run:
+
+```powershell
+pip uninstall -y nvidia-* torch torchvision torchaudio bitsandbytes
+```
+
+### Step 2 — Reinstall GPU-enabled PyTorch for your RTX GPU
+
+Run this official command from PyTorch:
+
+```powershell
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+```
+
+✅ This gives you **CUDA 12.1** build compatible with most modern RTX cards (like your RTX 2070).
+
+Check:
+
+```powershell
+python -c "import torch; print(torch.version.cuda, torch.cuda.is_available())"
+```
+
+You should see something like:
+
+```
+12.1 True
+```
+
+---
+
+### Step 3 — Reinstall compatible `bitsandbytes`
+
+Windows doesn’t support the CUDA kernels in the standard `bitsandbytes` package.
+Use the **CPU-safe version**:
+
+```powershell
+pip install bitsandbytes-windows
+```
+
+If that fails, fallback to:
+
+```powershell
+pip install bitsandbytes==0.43.0
+```
+
+(That version works on Windows in 8-bit CPU mode.)
+
+---
+
+### Step 4 — Verify everything
+
+Check your stack:
+
+```powershell
+pip list | findstr torch
+```
+
+and:
+
+```powershell
+python -c "import torch; print(torch.cuda.get_device_name(0))"
+```
+
+If it prints `NVIDIA GeForce RTX 2070`, you’re fully GPU-ready 🚀
+
+---
+
+Would you like me to give you the **exact pip install sequence** (including transformers, accelerate, unsloth, etc.) that’s **guaranteed compatible with your Windows GPU + RTX 2070 + Python 3.11** for ManchuAI-OCR fine-tuning?
