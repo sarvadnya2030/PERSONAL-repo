@@ -1,0 +1,2 @@
+& "$env:USERPROFILE\Miniconda3\shell\condabin\conda-hook.ps1"
+conda activate
